@@ -11,6 +11,19 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Semi+Condensed:wght@500;700;800&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js" crossorigin>
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="lesson.js">
+<link rel="modulepreload" href="weight.js">
+<link rel="modulepreload" href="machine.js">
+<link rel="preload" as="fetch" href="model.json" crossorigin>
+<link rel="preload" as="image" href="tex/oak.jpg" crossorigin>
+<link rel="preload" as="image" href="tex/oak_n.jpg" crossorigin>
+<link rel="preload" as="image" href="tex/crackle_n.jpg" crossorigin>
+<link rel="preload" as="image" href="tex/braid.jpg" crossorigin>
+<link rel="preload" as="image" href="tex/ao.jpg" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -136,7 +149,6 @@
   </div>
 </section>
 
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script src="cipher.js"></script>
 <script type="module" src="app.js"></script>
 <script src="install.js"></script>
