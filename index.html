@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Enigma workshop</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A working 3D Enigma machine. Press keys, open it part by part, watch the current run through the rotors, and learn step by step how decryption works.">
+<meta name="theme-color" content="#143845">
+<meta property="og:type" content="website"><meta property="og:title" content="Inside the Enigma"><meta property="og:description" content="A working 3D Enigma machine. Press keys, open it part by part, watch the current run through the rotors, and learn step by step how decryption works.">
+<meta property="og:url" content="https://adikivishwanath.github.io/enigma-workshop/"><meta property="og:image" content="https://adikivishwanath.github.io/enigma-workshop/icons/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;700&family=Sofia+Sans+Semi+Condensed:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="lab" id="lab" data-mode="closed">
+  <div class="left">
+  <header><h1>Inside the Enigma</h1><p id="hint">Press a letter on your keyboard, or click a key on the machine.</p><button id="install" hidden>Install app</button></header>
+  <section class="stage" id="stage" aria-label="3D Enigma machine">
+    <img id="poster" src="tex/poster.jpg" alt="An Enigma I in its oak case with the lid open and six plugboard cables">
+    <canvas id="view" tabindex="0" aria-label="3D model. Drag to turn it, scroll or pinch to zoom, click a key to press it."></canvas>
+    <div id="tags"></div>
+    <div id="load"><span id="loadT">Loading the 3D machine</span><progress id="loadP" max="1" value="0"></progress></div>
+    <div class="low">
+      <div id="cap" hidden><b id="capT"></b><span id="capX"></span></div>
+      <div class="cam scroll" id="cam" role="group" aria-label="Camera"></div>
+    </div>
+  </section>
+  </div>
+
+  <aside class="panel" id="panel">
+    <div class="io">
+      <div class="field"><span id="lin">Key pressed</span><output id="inL" aria-labelledby="lin">–</output></div>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h16M13 5l7 7-7 7"/></svg>
+      <div class="field lit"><span id="lout">Encrypted letter</span><output id="outL" aria-labelledby="lout" aria-live="polite">–</output></div>
+    </div>
+    <div class="modes" role="group" aria-label="Views">
+      <button id="bOpen" aria-pressed="false">Open</button><button id="bInternal" aria-pressed="false">Internal</button><button id="bDecrypt" aria-pressed="false">Decrypt</button>
+    </div>
+
+    <div class="pane" id="pClosed">
+      <p class="wins"><span>Rotor windows</span><b id="wins">A A A</b><span id="winNote"></span></p>
+      <div class="tape"><h3>You typed</h3><p id="tIn"></p><h3>The lamps showed</h3><p id="tOut" class="out"></p></div>
+      <div class="row"><button id="undo">Undo</button><button id="again">Start again</button></div>
+      <form id="typeF"><label for="typeI">Encrypt a whole message</label><div class="row"><input id="typeI" autocomplete="off" maxlength="200" placeholder="MEET ME AT NOON"><button>Type it</button></div></form>
+      <div class="kb" id="kb"></div>
+      <details id="setD"><summary>Machine settings (the secret key)</summary>
+        <div class="set" id="set"></div>
+        <p class="err" id="setE" role="status"></p>
+        <div class="row"><button id="rnd">Random key</button><button id="def">Lesson key</button></div>
+      </details>
+    </div>
+
+    <div class="pane" id="pOpen" hidden>
+      <label class="slide" for="openR">How far open <output id="openO">0%</output></label>
+      <input type="range" id="openR" min="0" max="100" value="0">
+      <div id="card"></div>
+      <h3>Pick a part to enlarge it</h3>
+      <div class="parts" id="parts"></div>
+    </div>
+
+    <div class="pane" id="pInternal" hidden>
+      <p id="runP">Press a key. The current will light up one wire at a time.</p>
+      <div class="row play"><button id="rBack" aria-label="Previous stage">Back</button><button id="rPlay" class="go">Pause</button><button id="rNext" aria-label="Next stage">Next</button></div>
+      <div class="row opt"><label for="rSpeed">Speed</label><select id="rSpeed"><option value=".45">Slow, for explaining</option><option value="1" selected>Normal</option><option value="2.6">Fast</option></select><label class="chk"><input type="checkbox" id="rFollow" checked> Camera follows</label></div>
+      <ol class="route" id="route"></ol>
+    </div>
+
+    <div class="pane" id="pDecrypt" hidden></div>
+  </aside>
+</main>
+
+<section class="band flat">
+  <div class="wrap">
+    <h2 id="flatH">The same current, drawn flat</h2>
+    <p id="flatP"></p>
+    <div class="scroll"><svg id="flat" role="img" aria-labelledby="flatH flatP"></svg></div>
+    <p class="keyline"><i class="a"></i>on the way in <i class="b"></i>on the way back <i class="c"></i>all the other wires</p>
+  </div>
+</section>
+
+<section class="band weight">
+  <div class="wrap">
+    <h2>The weight of cryptography</h2>
+    <p class="lead">The Allies knew how the machine worked. They even had copies of it. What they did not have was the day’s key, and this is how many keys there were.</p>
+    <div class="ks" id="ks"></div>
+    <p class="fine">Each bar grows by the same amount every time the number of keys gets ten times larger. The Enigma count uses three rotors out of five and ten cables, the army’s usual setup, and leaves out ring settings.</p>
+  </div>
+</section>
+
+<section class="band try">
+  <div class="wrap two">
+    <div>
+      <h2>Let this computer try every key</h2>
+      <p>Here is a secret message. We know one word that is probably in it, and we give the computer the cable settings and rings for free. It then tests every rotor order and every start position.</p>
+      <p class="tapeline" id="bfC"></p>
+      <button class="go" id="bfB">Start the search</button>
+    </div>
+    <div class="meter">
+      <p><b id="bfN">0</b><span>keys tried of 1,054,560</span></p>
+      <progress id="bfP" max="1054560" value="0" aria-label="Keys tried"></progress>
+      <p id="bfS" aria-live="polite">The search has not started.</p>
+      <p id="bfX"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band crib">
+  <div class="wrap">
+    <h2>The crack in the lock</h2>
+    <p>No letter can ever turn into itself, because the reflector always sends the current back on a different wire. Codebreakers used that. Guess a word, such as <b>WETTERBERICHT</b> (weather report), and slide it under the secret message. If any letter lines up with itself, the word cannot be there.</p>
+    <div class="scroll"><div class="crb" id="crb"></div></div>
+    <label for="crR" class="slide">Slide the word <output id="crO"></output></label>
+    <input type="range" id="crR" min="0" value="0">
+    <p id="crS" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="band story">
+  <div class="wrap">
+    <h2>How it was broken</h2>
+    <div class="years">
+      <div><b>1932</b><p>In Warsaw, the mathematician Marian Rejewski works out the secret rotor wiring with algebra, helped by documents that a German official had sold to French intelligence.</p></div>
+      <div><b>1939</b><p>In July, weeks before the war, the Polish team of Rejewski, Różycki and Zygalski gives its methods and copies of the machine to Britain and France.</p></div>
+      <div><b>1940</b><p>At Bletchley Park the first Bombe starts work. Alan Turing designed it to test guessed words. Gordon Welchman’s improvement makes it far faster.</p></div>
+      <div><b>1974</b><p>The secret becomes widely known only now. The historian Harry Hinsley later judged that this work had shortened the war by at least two years.</p></div>
+    </div>
+    <h2>What students should take with them</h2>
+    <div class="take">
+      <div><h3>Keep the key secret, not the machine</h3><p>Auguste Kerckhoffs wrote this rule in 1883. It still holds: the method behind online banking is public, and only the keys are secret.</p></div>
+      <div><h3>A huge number of keys is not enough</h3><p>Enigma had more than 10<sup>20</sup> keys and still fell, because its output had a pattern. Modern ciphers such as AES are tested in public for years to find patterns like that.</p></div>
+      <div><h3>People are part of the system</h3><p>Operators sent the weather in the same words every morning and picked easy keys such as AAA. Habits gave the codebreakers their way in.</p></div>
+    </div>
+    <p class="fine">Modelled in Blender on the army’s Enigma I, with the historical wiring of rotors I to V and reflectors B and C. The rings on army machines were marked 01 to 26. This model uses letters because they are easier to follow. The lamp stays lit after you let go of the key; on the real machine it went out.</p>
+  </div>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script src="cipher.js"></script>
+<script type="module" src="app.js"></script>
+<script src="install.js"></script>
+</body>
+</html>
